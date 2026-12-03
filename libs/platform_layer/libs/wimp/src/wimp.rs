@@ -691,6 +691,7 @@ pub fn run(
                 }
             }]
             [CTRL, T, "New scratch buffer.", state {
+                std::dbg!("Ctrl-T");
                 call_u_and_r!(state, Input::NewScratchBuffer(None));
             }]
             [CTRL, V, "Paste.", state {
@@ -1018,6 +1019,7 @@ pub fn run(
                     modifiers,
                     ..
                 }) => {
+                    std::dbg!(&(modifiers, keycode));
                     perform_command!(&(modifiers, keycode));
                 }
                 Event::KeyboardInput(KeyboardInput {

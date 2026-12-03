@@ -1282,6 +1282,28 @@ pub struct Edit {
 
 impl Edit {
     #[must_use]
+    pub fn passes_invariants(&self) -> bool {
+        // This seems like it perhaps should be an invariant,
+        // based on some automated tests. The assert here is
+        // part of that invesitigation.
+        {
+            let mut asserted = true;
+            for range_edits in self.range_edits.iter() {
+                if let Some(RangeEdit {
+                    ref range, ..
+                }) = range_edits.insert_range {
+                    if range.is_empty() {
+                        asserted = false;
+                        break
+                    }
+                }
+            }
+
+            asserted
+        }
+    }
+
+    #[must_use]
     pub fn range_edits(&self) -> &Vec1<RangeEdits> {
         &self.range_edits
     }

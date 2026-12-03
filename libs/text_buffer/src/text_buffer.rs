@@ -403,6 +403,8 @@ mod history {
         }
 
         pub fn record_edit(&mut self, edit: Edit) {
+            macros::invariant_assert!(edit.passes_invariants());
+
             self.edits.truncate(self.index);
             if self.edits.len() < EDIT_COUNT {
                 self.index += 1;

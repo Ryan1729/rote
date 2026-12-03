@@ -81,10 +81,10 @@ mod per_backend {
     ) -> Result<CachedBy, CacheWriteErr>
     where for <'r> UpdateTexture: FnMut(TextureRect, &'r [u8]) {
         cache.cache.cache_queued(|t_r, bytes| {
-            macros::invariant_assert!(t_r.min.x <= U24::MAX);
-            macros::invariant_assert!(t_r.min.y <= U24::MAX);
-            macros::invariant_assert!(t_r.max.x <= U24::MAX);
-            macros::invariant_assert!(t_r.max.y <= U24::MAX);
+            macros::invariant_assert!(t_r.min.x <= U24::MAX.into());
+            macros::invariant_assert!(t_r.min.y <= U24::MAX.into());
+            macros::invariant_assert!(t_r.max.x <= U24::MAX.into());
+            macros::invariant_assert!(t_r.max.y <= U24::MAX.into());
             update_texture(
                 TextureRect {
                     x: U24::from_u32_saturating(t_r.min.x),
@@ -100,8 +100,8 @@ mod per_backend {
     #[must_use]
     pub fn dimensions(cache: &Cache<'_>) -> U24Dimensions {
         let (w, h) = cache.cache.dimensions();
-        macros::invariant_assert!(w <= U24::MAX);
-        macros::invariant_assert!(h <= U24::MAX);
+        macros::invariant_assert!(w <= U24::MAX.into());
+        macros::invariant_assert!(h <= U24::MAX.into());
         (U24::from_u32_saturating(w), U24::from_u32_saturating(h))
     }
 

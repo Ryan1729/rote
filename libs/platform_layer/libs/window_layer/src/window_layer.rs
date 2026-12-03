@@ -505,7 +505,7 @@ mod glutin_window_layer {
         }
 
         #[test]
-        fn this_ctrl_case() {
+        fn this_ctrl_a_case() {
             let mut event_buffer = EventBuffer::default();
 
             keyboard_input_to_events(
@@ -523,6 +523,34 @@ mod glutin_window_layer {
                         KeyboardInput {
                             state: ButtonState::Pressed,
                             keycode: KeyCode::A,
+                            modifiers: ModifiersState::CTRL,
+                        },
+                    ))
+                ),
+                "{:?}",
+                event_buffer[0]
+            );
+        }
+
+        #[test]
+        fn this_ctrl_t_case() {
+            let mut event_buffer = EventBuffer::default();
+
+            keyboard_input_to_events(
+                &mut event_buffer,
+                ModifiersState::CTRL,
+                ElementState::Pressed,
+                InputKeyCode::KeyT,
+                Some("a".into())
+            );
+
+            assert!(
+                matches!(
+                    event_buffer[0],
+                    Some(Event::KeyboardInput(
+                        KeyboardInput {
+                            state: ButtonState::Pressed,
+                            keycode: KeyCode::T,
                             modifiers: ModifiersState::CTRL,
                         },
                     ))
