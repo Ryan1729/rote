@@ -388,13 +388,17 @@ where
             // unedited state.
             let mut buffer: TextBuffer = d!();
             // TODO should we actually be using a listener here?
+            std::dbg!("making a scratch buffer (insert_string)");
             buffer.insert_string(s.into(), None);
+            std::dbg!("pre clear_history");
             // We do not want to be able to undo to a blank state though.
             buffer.clear_history();
+            std::dbg!("post clear_history");
             // After creating a new buffer we expect the cursors to be at the
             // beginning.
+            std::dbg!("pre move_all_cursors");
             buffer.move_all_cursors(Move::ToBufferStart);
-
+            std::dbg!("pre move_all_cursors");
             buffer
         }
         Path(_) => {

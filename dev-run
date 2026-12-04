@@ -1,1 +1,1 @@
-cargo run --release --features="invariant-checking" $@ -- --data-dir-override ./dev-data/
+RUST_BACKTRACE=1 cargo run --release --features="invariant-checking" $@ -- --data-dir-override ./dev-data/

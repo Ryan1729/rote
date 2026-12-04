@@ -80,7 +80,7 @@ where
         let (edits, spec) = mapper(info, &mut cloned_rope);
 
         specs.push(spec);
-        edits
+        edits.normalized()
     });
     perf_viz::end_record!("range_edits");
 
@@ -1443,6 +1443,21 @@ impl RangeEdits {
         }
 
         output
+    }
+
+    fn normalized(mut self) -> Self {
+        // It is currently believed that insert edits with empty ranges are to be avoided
+        // Using None like this instead should be fine.
+        // If this turns out to be correct, it may be worth using a separate unnormalized
+        // type inside this crate, to forst normalization when returning the edits elsewhere.
+
+        if let Some(insert_range) = self.insert_range.as_mut() {
+            if insert_range.range.is_empty() {
+                self.insert_range = None;
+            }
+        }
+
+        self
     }
 }
 

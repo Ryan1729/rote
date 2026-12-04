@@ -26,6 +26,18 @@ pub fn run(
     editor_api: EditorAPI,
     start_config: StartConfig,
 ) -> Res<()> {
+    #[cfg(feature = "invariant-checking")]
+    {
+        // Adding this to affect how asserts in say, the editor thread
+        // affect the rest of the program.
+        let orig_hook = std::panic::take_hook();
+        std::panic::set_hook(Box::new(move |panic_info| {
+            // invoke the default handler and exit the process
+            orig_hook(panic_info);
+            std::process::exit(1);
+        }));
+    }
+
     let running_lock_path = start_config.running_lock_path;
     let edited_files_index_path_buf = start_config.edited_files_index_path_buf;
     let edited_files_dir_buf = start_config.edited_files_dir_buf;
