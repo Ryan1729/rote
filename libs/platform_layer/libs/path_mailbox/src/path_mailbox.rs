@@ -109,6 +109,50 @@ fn make_closure(
 }
 
 #[cfg(test)]
+fn get_test_paths() -> Paths {
+    Paths {
+        running_lock: PathBuf::from("./test-scratch/running.lock"),
+        mailbox: PathBuf::from("./test-scratch/mailbox/"),
+    }
+}
+
+#[cfg(test)]
+mod make_closures_return_value_does_not_panic {
+    use super::*;
+
+    fn when_passed_these_messages() {
+        let (in_sink, in_source) = channel();
+
+        let paths = get_test_paths();
+
+        #[derive(Clone, Debug)]
+        struct Proxy;
+
+        impl EventSender for Proxy {
+            fn send(&self, _: CustomEvent) {}
+        }
+
+        let proxy = Proxy;
+
+        fn on_shutdown(_: PathBuf) {}
+
+        let closure = make_closure(
+            paths,
+            proxy,
+            on_shutdown,
+            in_source,
+        );
+
+        // TODO fill up queues with stuff before calling this.
+        // Hopefully we don't need to actually start a thread
+
+        in_sink.send(Thread::Quit);
+
+        closure();
+    }
+}
+
+#[cfg(test)]
 mod start_thread_does_not_panic {
     use super::*;
 
@@ -124,10 +168,7 @@ mod start_thread_does_not_panic {
     #[test]
     fn on_immeadiate_join() {
         let (in_sink, join_handle) = start_thread(
-            Paths {
-                running_lock: "./test-scratch/running.lock".into(),
-                mailbox: "./test-scratch/mailbox/".into(),
-            },
+            get_test_paths(),
             DummyEventSender::default(),
             dummy_on_shutdown,
         );
