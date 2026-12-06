@@ -2394,6 +2394,7 @@ dependencies = [
  "directories",
  "edited_storage",
  "macros",
+ "path_mailbox",
  "platform_types",
  "shared",
  "wimp",

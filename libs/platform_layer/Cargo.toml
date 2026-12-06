@@ -10,6 +10,7 @@ license = "Apache-2.0"
 atomically = { path = "./libs/atomically" }
 edited_storage = { path = "./libs/edited_storage" }
 macros = { path = "../macros" }
+path_mailbox = { path = "./libs/path_mailbox" }
 platform_types = { path = "../platform_types" }
 shared = { path = "./libs/shared" }
 wimp = { path = "./libs/wimp" }

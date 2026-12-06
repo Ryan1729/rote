@@ -237,15 +237,15 @@ mod init {
             
                         // This `inner` function lets us use `?` while also capturing the `Res`
                         // afterward.
-                        let inner = |path_mailbox_path: PathBuf| -> Res<()> {
-                            let path_list = {
+                        let inner = |start_config: &StartConfig| -> Res<()> {
+                            let path_list: String = {
                                 use std::fs::OpenOptions;
             
                                 let mut path_mailbox = OpenOptions::new()
                                     .read(true)
                                     .write(true)
                                     .create(true)
-                                    .open(&path_mailbox_path)?;
+                                    .open(&start_config.path_mailbox_path)?;
             
                                 // `read_to_string` apparently already reads the file metadata
                                 // to figure out how much to reserve. TODO: confirm this.
@@ -254,7 +254,7 @@ mod init {
                                 use std::io::Read;
                                 path_mailbox.read_to_string(&mut path_list)?;
             
-                                for p in start_config.extra_paths {
+                                for p in &start_config.extra_paths {
                                     use std::fmt::Write;
                                     // Regarding `to_string_lossy`, in other places, e.g.
                                     // `edited_storage`, we already don't support non-Unicode
@@ -268,16 +268,18 @@ mod init {
                                 path_list
                             };
             
-                            atomically::write(
-                                &path_mailbox_path,
-                                Overwrites::Allow,
-                                |f| {
-                                    f.write_all(path_list.as_bytes())
-                                }
+                            path_mailbox::write_path_list(
+                                // TODO Avoid these clones?
+                                // Could have a trait `HasMailboxPath`?
+                                &path_mailbox::Paths {
+                                    running_lock: start_config.running_lock_path.clone(),
+                                    mailbox: start_config.path_mailbox_path.clone(),
+                                },
+                                &path_list
                             ).map_err(From::from)
                         };
             
-                        let res = inner(start_config.path_mailbox_path);
+                        let res = inner(&start_config);
             
                         match res {
                             Ok(()) => {

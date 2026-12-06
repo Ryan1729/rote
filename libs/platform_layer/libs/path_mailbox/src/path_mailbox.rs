@@ -108,6 +108,19 @@ fn make_closure(
     }
 }
 
+pub fn write_path_list(paths: &Paths, path_list: &str) -> Result<(), std::io::Error> {
+    use std::io::Write;
+    use atomically::Overwrites;
+
+    atomically::write(
+        &paths.mailbox,
+        Overwrites::Allow,
+        |f| {
+            f.write_all(path_list.as_bytes())
+        }
+    )
+}
+
 #[cfg(test)]
 fn get_test_paths() -> Paths {
     Paths {
@@ -124,6 +137,11 @@ mod make_closures_return_value_does_not_panic {
         let (in_sink, in_source) = channel();
 
         let paths = get_test_paths();
+
+        write_path_list(
+            &paths,
+            "./test-scratch/some-example-path",
+        ).expect("write_path_list should work");
 
         #[derive(Clone, Debug)]
         struct Proxy;
