@@ -38,7 +38,7 @@ pub fn start_thread(
 
 fn make_closure(
     paths: Paths,
-    proxy: impl EventSender,
+    proxy: impl EventSender + Clone,
     on_shutdown: fn(PathBuf),
     in_source: Receiver<Thread>,
 ) -> impl FnOnce() {
@@ -49,60 +49,76 @@ fn make_closure(
                 std::process::id()
             )
         );
-        // If we got an error we should still keep this thread going
-        // in case the error is temporary.
-        macro_rules! continue_if_err {
-            ($result: expr) => {
-                match $result {
-                    Ok(x) => {x},
-                    Err(_) => {
-                        continue;
-                    }
-                }
-            }
-        }
 
         loop {
             std::thread::sleep(Duration::from_millis(50));
 
-            if let Ok(message) = in_source.try_recv() {
-                use Thread::*;
-                match message {
-                    Quit => {
-                        (on_shutdown)(paths.running_lock);
-                        return
-                    },
+            fn step(
+                paths: &Paths,
+                proxy: impl EventSender + Clone,
+                in_source: &Receiver<Thread>,
+            ) -> std::ops::ControlFlow<()> {
+                if let Ok(message) = in_source.try_recv() {
+                    use Thread::*;
+                    match message {
+                        Quit => {
+                            return std::ops::ControlFlow::Break(());
+                        },
+                    }
                 }
+    
+                // If we got an error we should still keep this thread going
+                // in case the error is temporary.
+                macro_rules! continue_if_err {
+                    ($result: expr) => {
+                        match $result {
+                            Ok(x) => {x},
+                            Err(_) => {
+                                return std::ops::ControlFlow::Continue(());
+                            }
+                        }
+                    }
+                }
+
+                let path_mailbox_string = continue_if_err!(
+                    std::fs::read_to_string(
+                        &paths.mailbox
+                    )
+                );
+    
+                // We want to replace the file with a blank one.
+                // Not writing anything to the file achieves this.
+                continue_if_err!(
+                    atomically::write(
+                        &paths.mailbox,
+                        atomically::Overwrites::Allow,
+                        |_| Ok(())
+                    )
+                );
+    
+                for line in path_mailbox_string.lines() {
+                    proxy.send(CustomEvent::OpenFile(
+                        // We don't know the CWD of the instance that put
+                        // this in the mailbox, so it does not make sense
+                        // to canonicalize this path ourselves. The code
+                        // putting the line in here must do that.
+                        // ... That said, it's convenient to fuse the
+                        // canonicalization and position parsing, so any
+                        // canonicalizing that happens shouldn't hurt,
+                        // given the path is canonical already.
+                        std::path::PathBuf::from(line)
+                    ));
+                }
+
+                std::ops::ControlFlow::Continue(())
             }
 
-            let path_mailbox_string = continue_if_err!(
-                std::fs::read_to_string(
-                    &paths.mailbox
-                )
-            );
-
-            // We want to replace the file with a blank one.
-            // Not writing anything to the file achieves this.
-            continue_if_err!(
-                atomically::write(
-                    &paths.mailbox,
-                    atomically::Overwrites::Allow,
-                    |_| Ok(())
-                )
-            );
-
-            for line in path_mailbox_string.lines() {
-                proxy.send(CustomEvent::OpenFile(
-                    // We don't know the CWD of the instance that put
-                    // this in the mailbox, so it does not make sense
-                    // to canonicalize this path ourselves. The code
-                    // putting the line in here must do that.
-                    // ... That said, it's convenient to fuse the
-                    // canonicalization and position parsing, so any
-                    // canonicalizing that happens shouldn't hurt,
-                    // given the path is canonical already.
-                    std::path::PathBuf::from(line)
-                ));
+            match step(&paths, proxy.clone(), &in_source) {
+                std::ops::ControlFlow::Break(_) => {
+                    (on_shutdown)(paths.running_lock);
+                    return
+                },
+                std::ops::ControlFlow::Continue(_) => continue,
             }
         }
     }
