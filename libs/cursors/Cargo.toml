@@ -39,4 +39,5 @@ pub_arb_vec1 = { path = "../pub_arb/vec1" }
 
 [features]
 default = []
+disable-proptest = ["proptest/disable-proptest"]
 pub_arb = ["proptest", "pub_arb_platform_types", "pub_arb_text_pos", "pub_arb_vec1"]

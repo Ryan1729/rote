@@ -1,5 +1,12 @@
+#[cfg(not(feature = "disable-proptest"))]
+pub use proptest::proptest;
+#[cfg(feature = "disable-proptest")]
+#[macro_export]
+macro_rules! proptest {
+    ($($tt: tt)*) => {}
+}
+
 pub use proptest::{
-    proptest,
     prop_compose,
     prop_oneof
 };

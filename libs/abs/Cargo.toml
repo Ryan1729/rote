@@ -17,4 +17,5 @@ proptest = { package = "proptest_wrapper", path = "../proptest_wrapper" }
 
 [features]
 default = []
+disable-proptest = ["proptest/disable-proptest"]
 pub_arb = ["proptest"]

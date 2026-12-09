@@ -21,4 +21,5 @@ vec1 = { path = "../vec1" }
 
 [features]
 default = ["fast_hash"]
+disable-proptest = ["proptest/disable-proptest"]
 pub_arb = ["proptest", "arb_macros"]

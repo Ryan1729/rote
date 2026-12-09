@@ -40,6 +40,7 @@ path = "../pub_arb/rust_code"
 
 [features]
 default = ["fast_hash"]
+disable-proptest = ["proptest/disable-proptest"]
 extra-prints = []
 skip_parsing = []
 tree-traversal = []

@@ -24,10 +24,13 @@ fi
 # adding a way to run only non-random tests, and measure only that coverage.
 # In the interim, we can lower our threshold by say 0.1 percent below the
 # observed value, when bumping it up.)
-threshold_flag="--fail-under 53.39"
+#threshold_flag="--fail-under 53.39"
+# Where we get to with "disable-proptest" enabled, which attempts to disable the 
+# TODO? make that toggleable?
+threshold_flag="--fail-under 43.90"
 # Where we'd like to get, via adding tests and with judicious use of the
 # `#[cfg(not(tarpaulin_include))]` attribute
 #threshold_flag="--fail-under 100"
 
 cargo test --color=always --workspace -- "$@" $nightly_only_options \
-&& cargo tarpaulin --color=always --workspace --out html $threshold_flag --skip-clean
+&& cargo tarpaulin --color=always --workspace --out html $threshold_flag --features="disable-proptest" --skip-clean
