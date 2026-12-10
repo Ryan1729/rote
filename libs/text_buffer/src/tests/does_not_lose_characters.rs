@@ -2,13 +2,8 @@ use super::{*, dbg};
 
 
 use arb::{Counts, TestEdit, get_counts};
-#[cfg(feature = "do_proptests")]
 use proptest::proptest;
-#[cfg(not(feature = "do_proptests"))]
-macro_rules! proptest {
-    ($($tokens: tt)*) => {}
-}
-#[cfg(feature = "do_proptests")]
+#[cfg(not(feature = "disable-proptest"))]
 use arb::{TestEditSpec, SOME_AMOUNT};
 
 use text_buffer_testing::counts_assert;
